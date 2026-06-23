@@ -1,0 +1,33 @@
+rules:
+  # missing-input-canonicalization removed: CWE-180 (validate-before-canonicalize) is a
+  # web-server threat model. Flutter apps receive typed UI input directly from the keyboard
+  # buffer — percent-encoding and Unicode normalization are irrelevant. Own metadata
+  # rated confidence: LOW; excessive exclusions already showed FP burden.
+
+  - id: sql-injection
+    languages: [dart]
+    message: "Potential SQL Injection detected. Use `?` placeholders or `whereArgs` instead of string interpolation."
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M4:2024-Insufficient-Input-Output-Validation"
+      confidence: HIGH
+      impact: HIGH
+      likelihood: MEDIUM
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      remediation: "Use parameterized queries (prepared statements) to prevent SQL injection. Consider using an ORM like Drift for compile-time safety."
+      references:
+        - https://pub.dev/packages/sqflite#raw-sql-queries
+        - https://docs.talsec.app/appsec-articles/articles/owasp-top-10-for-flutter-m4-insufficient-input-output-validation-in-flutter
+    patterns:
+      - pattern-either:
+          - pattern: $DB.rawQuery($QUERY, ...)
+          - pattern: $DB.execute($QUERY, ...)
+          - pattern: $DB.rawDelete($QUERY, ...)
+          - pattern: $DB.rawUpdate($QUERY, ...)
+      - metavariable-regex:
+          metavariable: $QUERY
+          regex: ".*\\$.*" # Detects $ (interpolation) in the query string
+      - pattern-not: $DB.rawQuery("... ? ...", ...)
+      - pattern-not: $DB.execute("... ? ...", ...)

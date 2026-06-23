@@ -1,0 +1,81 @@
+name: "Flutterscan Security Scan"
+description: "Runs Flutterscan to perform security analysis on Flutter/Dart projects and comments on PRs."
+inputs:
+  input_path:
+    description: "Input path to scan (file or directory). Relative to repository root."
+    required: false
+    default: "."
+  output_file:
+    description: "File to write the GitHub comment output to."
+    required: false
+    default: "flutterscan_results.md"
+  version:
+    description: "Flutterscan version to install (e.g. v1.2.0). Defaults to latest release."
+    required: false
+    default: ""
+outputs:
+  scan_output_file:
+    description: "The path to the file containing the scan results in GitHub comment format."
+    value: ${{ inputs.output_file }}
+runs:
+  using: "composite"
+  steps:
+    - name: Checkout repository
+      uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
+      with:
+        persist-credentials: false
+
+    - name: Install Flutterscan binary
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        ASSET="flutterscan-linux-amd64"
+        if [ -n "$VERSION" ]; then
+          gh release download "$VERSION" \
+            --repo scapia-oss/flutterscan \
+            --pattern "$ASSET" \
+            --output /usr/local/bin/flutterscan
+        else
+          gh release download \
+            --repo scapia-oss/flutterscan \
+            --pattern "$ASSET" \
+            --output /usr/local/bin/flutterscan
+        fi
+        chmod +x /usr/local/bin/flutterscan
+
+    - name: Install Opengrep
+      shell: bash
+      run: |  # zizmor: ignore[github-env]
+        curl -fsSL https://raw.githubusercontent.com/opengrep/opengrep/main/install.sh | bash
+        echo "$HOME/.opengrep/cli/latest" >> $GITHUB_PATH
+
+    - name: Run Flutterscan Analysis
+      shell: bash
+      env:
+        OUTPUT_FILE: ${{ inputs.output_file }}
+        INPUT_PATH: ${{ github.workspace }}/${{ inputs.input_path }}
+      run: |
+        flutterscan \
+          --output-github-comment "$OUTPUT_FILE" \
+          -i "$INPUT_PATH" \
+          -q
+
+    - name: Find Comment
+      if: github.event_name == 'pull_request'
+      uses: peter-evans/find-comment@3eae4d37986fb5a8592848f6a574fdf654e61f9e  # v3
+      id: fc
+      with:
+        issue-number: ${{ github.event.pull_request.number }}
+        comment-author: 'github-actions[bot]'
+        body-includes: "<!-- flutterscan-comment -->"
+
+    - name: Create or Update PR Comment
+      if: github.event_name == 'pull_request'
+      uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9  # v5
+      with:
+        comment-id: ${{ steps.fc.outputs.comment-id }}
+        issue-number: ${{ github.event.pull_request.number }}
+        body-path: ${{ inputs.output_file }}
+        edit-mode: replace

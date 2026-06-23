@@ -1,0 +1,242 @@
+rules:
+  - id: insecure-http
+    languages: [dart]
+    message: "Insecure HTTP URL detected. Use HTTPS to encrypt network traffic."
+    severity: CRITICAL
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M5:2024-Insecure-Communication"
+      confidence: HIGH
+      impact: CRITICAL
+      likelihood: HIGH
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      remediation: "Always use `https://` URLs. Configure Network Security Config on Android and App Transport Security on iOS to block cleartext traffic."
+      references:
+        - https://developer.android.com/training/articles/security-config#CleartextTrafficPermitted
+        - https://docs.talsec.app/appsec-articles/articles/owasp-top-10-for-flutter-m5-insecure-communication-for-flutter-and-dart
+    patterns:
+      - pattern-either:
+          - pattern: 'Uri.parse("http://...")'
+          - pattern: "Uri.parse('http://...')"
+          - pattern: Uri.http($HOST, ...)
+      - pattern-not: Uri.parse("http://localhost")
+      - pattern-not: Uri.parse("http://10.0.2.2")
+      - pattern-not: Uri.parse("http://127.0.0.1")
+      - pattern-not: Uri.parse("http://0.0.0.0")
+      - pattern-not: Uri.http("localhost", ...)
+      - pattern-not: Uri.http("127.0.0.1", ...)
+      - pattern-not: Uri.http("10.0.2.2", ...)
+      - pattern-not: Uri.http("0.0.0.0", ...)
+
+  - id: insecure-websocket
+    languages: [dart]
+    message: "Insecure WebSocket connection detected. Use `wss://` instead of `ws://` to encrypt WebSocket traffic."
+    severity: CRITICAL
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M5:2024-Insecure-Communication"
+      confidence: HIGH
+      impact: CRITICAL
+      likelihood: MEDIUM
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      remediation: "Always use `wss://` for WebSocket connections. Apply the same TLS validation and certificate pinning as HTTPS requests."
+      references:
+        - https://pub.dev/packages/web_socket_channel
+        - https://docs.talsec.app/appsec-articles/articles/owasp-top-10-for-flutter-m5-insecure-communication-for-flutter-and-dart
+    patterns:
+      - pattern-either:
+          - pattern: 'Uri.parse("ws://...")'
+          - pattern: "Uri.parse('ws://...')"
+          - pattern: 'IOWebSocketChannel.connect(Uri.parse("ws://..."), ...)'
+          - pattern: 'WebSocket.connect("ws://...", ...)'
+      - pattern-not: Uri.parse("ws://localhost")
+      - pattern-not: Uri.parse("ws://10.0.2.2")
+      - pattern-not: Uri.parse("ws://127.0.0.1")
+      - pattern-not: Uri.parse("ws://0.0.0.0")
+      - pattern-not: 'WebSocket.connect("ws://localhost", ...)'
+      - pattern-not: 'WebSocket.connect("ws://127.0.0.1", ...)'
+      - pattern-not: 'WebSocket.connect("ws://10.0.2.2", ...)'
+      - pattern-not: 'WebSocket.connect("ws://0.0.0.0", ...)'
+
+  - id: disabled-certificate-validation
+    languages: [dart]
+    message: "Certificate validation is disabled. This makes the app vulnerable to man-in-the-middle attacks."
+    severity: CRITICAL
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M5:2024-Insecure-Communication"
+      confidence: HIGH
+      impact: CRITICAL
+      likelihood: MEDIUM
+      cwe: "CWE-295: Improper Certificate Validation"
+      remediation: "Wrap the callback in assert(() { client.badCertificateCallback = (cert, host, port) => true; return true; }()) — Dart strips assert blocks from release builds entirely, so the bypass is physically absent in production while proxy debugging still works in debug mode."
+      references:
+        - https://docs.talsec.app/appsec-articles/articles/owasp-top-10-for-flutter-m5-insecure-communication-for-flutter-and-dart
+    patterns:
+      - pattern-either:
+          # Arrow-function forms
+          - pattern: $CLIENT.badCertificateCallback = (_, __, ___) => true
+          - pattern: $CLIENT.badCertificateCallback = ($CERT, $HOST, $PORT) => true
+          # Block-body form: (...) { return true; }
+          - pattern: |
+              $CLIENT.badCertificateCallback = ($CERT, $HOST, $PORT) {
+                return true;
+              }
+          # HTTP/2 ConnectionManager onBadCertificate — arrow and block forms
+          - pattern: $CLIENT.onBadCertificate = ($_) => true
+          - pattern: |
+              $CLIENT.onBadCertificate = ($CERT) {
+                return true;
+              }
+      - pattern-not-inside: |
+          assert(() { ... }());
+      - pattern-not-inside: |
+          if (!kReleaseMode) {
+            ...
+          }
+      - pattern-not-inside: |
+          if (kDebugMode) {
+            ...
+          }
+      - pattern-not-inside: |
+          if ($PROXY != null && !kReleaseMode) {
+            ...
+          }
+
+
+  # - id: token-in-url
+  #   languages: [dart]
+  #   message: "Sensitive token or credential in URL query parameter. Use headers or request body instead."
+  #   severity: HIGH
+  #   metadata:
+  #     category: security
+  #     technology: flutter
+  #     owasp: "M5:2024-Insecure-Communication"
+  #     confidence: MEDIUM
+  #     impact: HIGH
+  #     likelihood: MEDIUM
+  #     cwe: "CWE-598: Use of GET Request Method With Sensitive Query Strings"
+  #     remediation: "Never put tokens, passwords, or API keys in URLs. Use Authorization headers or JSON request bodies instead."
+  #     references:
+  #       - https://docs.talsec.app/appsec-articles/articles/owasp-top-10-for-flutter-m5-insecure-communication-for-flutter-and-dart
+  #   patterns:
+  #     - pattern-either:
+  #         - pattern: Uri.parse("$URL?token=$TOKEN")
+  #         - pattern: Uri.parse("$URL?apiKey=$KEY")
+  #         - pattern: Uri.parse("$URL?api_key=$KEY")
+  #         - pattern: Uri.parse("$URL?password=$PASS")
+  #         - pattern: Uri.parse("$URL?secret=$SECRET")
+  #     - metavariable-regex:
+  #         metavariable: $URL
+  #         regex: ".*"
+
+
+  - id: insecure-grpc-channel
+    languages: [dart]
+    message: "gRPC channel created without secure credentials. Use ChannelCredentials.secure() for production."
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M5:2024-Insecure-Communication"
+      confidence: MEDIUM
+      impact: HIGH
+      likelihood: LOW
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      remediation: "Always use ChannelCredentials.secure() for gRPC channels in production. Use port 443 for secure connections."
+      references:
+        - https://pub.dev/packages/grpc
+        - https://docs.talsec.app/appsec-articles/articles/owasp-top-10-for-flutter-m5-insecure-communication-for-flutter-and-dart
+    patterns:
+      - pattern: |
+          ClientChannel($HOST, port: $PORT, options: ChannelOptions(credentials: ChannelCredentials.insecure()))
+      - pattern-not-inside: |
+          assert(() { ... }());
+      - pattern-not-inside: |
+          if (kDebugMode) {
+            ...
+          }
+      - pattern-not-inside: |
+          if (!kReleaseMode) {
+            ...
+          }
+
+  # weak-tls-version removed: Dart's SecurityContext has no useTls13 property,
+  # so the pattern-not-inside exclusion could never be satisfied and the rule
+  # fired on every SecurityContext() call including valid certificate-pinning code.
+
+  - id: dio-logging-interceptor-production
+    languages: [dart]
+    message: "Dio LogInterceptor with body logging enabled in production. This logs full HTTP request/response bodies including auth tokens. Guard with kDebugMode."
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M5:2024-Insecure-Communication"
+      confidence: HIGH
+      impact: HIGH
+      likelihood: HIGH
+      cwe: "CWE-532: Insertion of Sensitive Information into Log File"
+      remediation: "Guard LogInterceptor with kDebugMode, or set requestBody: false and responseBody: false."
+    patterns:
+      - pattern-either:
+          # add() forms
+          - pattern: '$DIO.interceptors.add(LogInterceptor(requestBody: true))'
+          - pattern: '$DIO.interceptors.add(LogInterceptor(responseBody: true))'
+          - pattern: '$DIO.interceptors.add(LogInterceptor(requestBody: true, responseBody: true))'
+          - pattern: '$DIO.interceptors.add(LogInterceptor(responseBody: true, requestBody: true))'
+          - pattern: '$DIO.interceptors.add(LogInterceptor(requestBody: true, responseBody: false))'
+          - pattern: '$DIO.interceptors.add(LogInterceptor(responseBody: true, requestBody: false))'
+          - pattern: '$DIO.interceptors.add(LogInterceptor(request: $A, requestHeader: $B, requestBody: true, responseBody: $C, responseHeader: $D))'
+          # addAll([...]) forms
+          - patterns:
+              - pattern: 'LogInterceptor(requestBody: true)'
+              - pattern-inside: '$DIO.interceptors.addAll([...])'
+          - patterns:
+              - pattern: 'LogInterceptor(responseBody: true)'
+              - pattern-inside: '$DIO.interceptors.addAll([...])'
+          - patterns:
+              - pattern: 'LogInterceptor(requestBody: true, responseBody: true)'
+              - pattern-inside: '$DIO.interceptors.addAll([...])'
+          - patterns:
+              - pattern: 'LogInterceptor(responseBody: true, requestBody: true)'
+              - pattern-inside: '$DIO.interceptors.addAll([...])'
+      - pattern-not-inside: |
+          if (kDebugMode) {
+            ...
+          }
+      - pattern-not-inside: |
+          if (!kReleaseMode) {
+            ...
+          }
+
+  - id: curl-logger-interceptor-production
+    languages: [dart]
+    message: "CurlLoggerDioInterceptor logs full cURL representations of HTTP requests including Authorization headers in production. Guard this with kDebugMode. OWASP M5:2024-Insecure-Communication"
+    severity: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $DIO.interceptors.add(CurlLoggerDioInterceptor(...))
+          - patterns:
+              - pattern: CurlLoggerDioInterceptor(...)
+              - pattern-inside: |
+                  $DIO.interceptors.addAll([...])
+      - pattern-not-inside: |
+          if (kDebugMode) {
+            ...
+          }
+      - pattern-not-inside: |
+          if (!kReleaseMode) {
+            ...
+          }
+
+  # curl-logger-interceptor-cascade-production removed: used generic/pattern-regex
+  # which cannot apply kDebugMode/kReleaseMode structural exclusions, causing FPs
+  # on every correctly-guarded debug use of the cascade form.
+
+  # pretty-dio-logger-production removed: used generic/pattern-regex which cannot
+  # apply structural exclusions, firing on any occurrence regardless of debug guards.

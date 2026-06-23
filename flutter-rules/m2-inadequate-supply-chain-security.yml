@@ -1,0 +1,47 @@
+rules:
+  - id: external-git-dependency
+    pattern-regex: '^\s*[a-zA-Z0-9_-]+\s*:\s*git:\s*(https://github\.com/|git@github\.com:).*$'
+    languages: [generic]
+    paths:
+      include:
+        - pubspec.yaml
+        - pubspec.yml
+        - "**/pubspec.yaml"
+        - "**/pubspec.yml"
+    message: External Git dependency detected in pubspec.yaml.
+      Dependencies from external repositories pose supply chain risks.
+      Consider using official packages from pub.dev instead.
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M2:2024-Inadequate Supply Chain Security"
+      references:
+        - https://owasp.org/www-project-mobile-top-10/
+      confidence: HIGH
+      impact: MEDIUM
+      likelihood: MEDIUM
+
+  - id: external-git-dependency-block-format
+    pattern-regex: '^\s*[a-zA-Z0-9_-]+\s*:\s*$\n\s*git\s*:\s*$\n\s*url\s*:\s*(https://github\.com/|git@github\.com:).*$'
+    languages: [generic]
+    paths:
+      include:
+        - pubspec.yaml
+        - pubspec.yml
+        - "**/pubspec.yaml"
+        - "**/pubspec.yml"
+    message:
+      External Git dependency detected in pubspec.yaml (block format).
+      Dependencies from external repositories pose supply chain risks.
+      Consider using official packages from pub.dev instead.
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M2:2024-Inadequate Supply Chain Security"
+      references:
+        - https://owasp.org/www-project-mobile-top-10/
+      confidence: HIGH
+      impact: MEDIUM
+      likelihood: MEDIUM

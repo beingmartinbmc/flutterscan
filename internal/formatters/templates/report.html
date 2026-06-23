@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlutterScan Security Report</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:           #eef1f8;
+            --bg-card:      #ffffff;
+            --bg-raised:    #f4f6fc;
+            --bg-code:      #1a2240;
+            --border:       #dde3f0;
+            --border-hi:    #c4cfe6;
+            --ocean:        #1e45fc;
+            --ocean-dim:    rgba(30,69,252,0.08);
+            --ocean-mid:    rgba(30,69,252,0.16);
+            --ocean-text:   #1535cc;
+            --lemon:        #cdf12b;
+            --lemon-on-bg:  #8db000;
+            --text:         #0c1428;
+            --text-2:       #4a5878;
+            --text-3:       #8a9ab8;
+            --critical:     #d91f3b;
+            --critical-dim: rgba(217,31,59,0.07);
+            --critical-bd:  rgba(217,31,59,0.18);
+            --high:         #d45c10;
+            --high-dim:     rgba(212,92,16,0.07);
+            --high-bd:      rgba(212,92,16,0.18);
+            --medium:       #b08000;
+            --medium-dim:   rgba(176,128,0,0.07);
+            --medium-bd:    rgba(176,128,0,0.18);
+            --low:          #1a9458;
+            --low-dim:      rgba(26,148,88,0.07);
+            --low-bd:       rgba(26,148,88,0.18);
+            --info:         #1e45fc;
+            --info-dim:     rgba(30,69,252,0.07);
+            --info-bd:      rgba(30,69,252,0.18);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', system-ui, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 60% at 20% 10%, rgba(30,69,252,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(205,241,43,0.07) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 40% at 60% 30%, rgba(30,69,252,0.05) 0%, transparent 50%);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ── Header ── */
+        header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: var(--ocean);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            border-bottom: 3px solid var(--lemon);
+            box-shadow: 0 4px 0 #0c1428;
+        }
+
+        .header-inner {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+
+        .brand-mark {
+            width: 34px; height: 34px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--lemon);
+            letter-spacing: -0.2px;
+        }
+
+        .brand-sub {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            margin-left: 4px;
+        }
+
+        .header-right { display: flex; align-items: center; gap: 18px; }
+
+        .scan-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .scan-dot {
+            width: 6px; height: 6px;
+            background: var(--lemon);
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        .header-ts {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* ── Main ── */
+        main {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 80px 40px 64px;
+        }
+
+        /* ── Section label ── */
+        .sec-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .sec-label-bar {
+            width: 3px; height: 14px;
+            background: var(--ocean);
+            border-radius: 2px;
+        }
+
+        .sec-label-text {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--text-3);
+        }
+
+        .sec-label-rule {
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── Stats ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid var(--text);
+            border-radius: 4px;
+            padding: 22px 24px 18px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 4px 4px 0 var(--text);
+            transition: box-shadow 0.15s, transform 0.15s;
+        }
+
+        .stat-card:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--text); }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+        }
+
+        .stat-card.s-total::after  { background: var(--ocean); }
+        .stat-card.s-crit::after   { background: var(--critical); }
+        .stat-card.s-high::after   { background: var(--high); }
+        .stat-card.s-med::after    { background: var(--medium); }
+        .stat-card.s-files::after  { background: var(--lemon-on-bg); }
+
+        .stat-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--text-3);
+            margin-bottom: 8px;
+        }
+
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 44px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+
+        .stat-card.s-total .stat-num { color: var(--ocean); }
+        .stat-card.s-crit  .stat-num { color: var(--critical); }
+        .stat-card.s-high  .stat-num { color: var(--high); }
+        .stat-card.s-med   .stat-num { color: var(--medium); }
+        .stat-card.s-files .stat-num { color: var(--lemon-on-bg); }
+
+        /* ── Charts ── */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid var(--text);
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 4px 4px 0 var(--ocean);
+        }
+
+        .chart-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 18px;
+            border-bottom: 2px solid var(--text);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .chart-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+        .chart-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-2);
+        }
+
+        .chart-body { padding: 16px 18px 18px; height: 220px; position: relative; }
+
+        /* ── Filters ── */
+        .filter-card {
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid var(--text);
+            border-radius: 4px;
+            padding: 18px 22px;
+            margin-bottom: 14px;
+            box-shadow: 4px 4px 0 rgba(30,69,252,0.25);
+        }
+
+        .filter-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .filter-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-3);
+        }
+
+        .btn-reset {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            color: var(--text-3);
+            background: none;
+            border: 1px solid var(--border-hi);
+            border-radius: 5px;
+            padding: 3px 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-reset:hover { color: var(--ocean-text); border-color: var(--ocean); }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .fgroup label {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-3);
+            margin-bottom: 6px;
+        }
+
+        .fctrl {
+            width: 100%;
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 8px 11px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            appearance: none;
+        }
+
+        .fctrl:focus { border-color: var(--ocean); box-shadow: 0 0 0 3px var(--ocean-dim); }
+
+        select.fctrl {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 5 5-5z' fill='%238a9ab8'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 28px;
+            cursor: pointer;
+        }
+
+        select.fctrl option { background: #fff; }
+
+        .quick-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        .qbtn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            padding: 4px 12px;
+            border-radius: 16px;
+            border: 1px solid;
+            cursor: pointer;
+            background: transparent;
+            transition: all 0.14s;
+        }
+
+        .qbtn-r { color: var(--critical); border-color: var(--critical-bd); }
+        .qbtn-r:hover { background: var(--critical-dim); }
+        .qbtn-o { color: var(--high); border-color: var(--high-bd); }
+        .qbtn-o:hover { background: var(--high-dim); }
+        .qbtn-b { color: var(--ocean-text); border-color: var(--ocean-mid); }
+        .qbtn-b:hover { background: var(--ocean-dim); }
+        .qbtn-y { color: var(--lemon-on-bg); border-color: rgba(141,176,0,0.25); }
+        .qbtn-y:hover { background: rgba(141,176,0,0.06); }
+        .qbtn-g { color: var(--low); border-color: var(--low-bd); }
+        .qbtn-g:hover { background: var(--low-dim); }
+
+        .vis-count {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--text-3);
+        }
+
+        .vis-count strong { color: var(--text-2); }
+
+        /* ── Findings ── */
+        .findings-card {
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid var(--text);
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 5px 5px 0 var(--text);
+        }
+
+        .findings-head {
+            padding: 16px 24px;
+            border-bottom: 2px solid var(--text);
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            background: var(--ocean);
+        }
+
+        .findings-title { color: #fff; }
+        .findings-sub { color: rgba(255,255,255,0.5); }
+
+        .findings-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .findings-sub {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--text-3);
+        }
+
+        /* single finding */
+        .finding {
+            border-bottom: 1px solid rgba(12,20,40,0.12);
+            cursor: pointer;
+        }
+
+        .finding:last-child { border-bottom: none; }
+
+        .finding-row {
+            display: flex;
+            align-items: stretch;
+            transition: background 0.12s;
+            min-height: 62px;
+        }
+
+        .finding:hover .finding-row,
+        .finding.open .finding-row { background: rgba(30,69,252,0.03); }
+
+        .f-accent { width: 5px; flex-shrink: 0; }
+
+        .f-body {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 18px 13px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .sev-badge {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid;
+            flex-shrink: 0;
+        }
+
+        .sev-badge.critical { background: var(--critical-dim); color: var(--critical); border-color: var(--critical-bd); }
+        .sev-badge.high     { background: var(--high-dim);     color: var(--high);     border-color: var(--high-bd); }
+        .sev-badge.medium   { background: var(--medium-dim);   color: var(--medium);   border-color: var(--medium-bd); }
+        .sev-badge.low      { background: var(--low-dim);      color: var(--low);      border-color: var(--low-bd); }
+        .sev-badge.info,
+        .sev-badge.warning  { background: var(--info-dim);     color: var(--info);     border-color: var(--info-bd); }
+
+        .f-content { flex: 1; min-width: 0; }
+
+        .f-msg {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .f-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .fmeta {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            color: var(--text-3);
+        }
+
+        .fmeta svg { width: 11px; height: 11px; }
+
+        .cat-tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            padding: 2px 7px;
+            background: var(--ocean-dim);
+            color: var(--ocean-text);
+            border: 1px solid var(--ocean-mid);
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .f-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-right: 16px;
+            flex-shrink: 0;
+        }
+
+        .check-id {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            color: var(--text-3);
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            padding: 3px 7px;
+            border-radius: 4px;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chevron {
+            width: 16px; height: 16px;
+            color: var(--text-3);
+            transition: transform 0.24s;
+            flex-shrink: 0;
+        }
+
+        .finding.open .chevron { transform: rotate(180deg); }
+
+        /* expanded */
+        .f-detail {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .finding.open .f-detail { max-height: 2800px; }
+
+        .detail-wrap {
+            padding: 0 24px 24px 20px;
+            border-top: 2px solid rgba(12,20,40,0.1);
+            background: rgba(244,246,252,0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .meta-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 16px 0 14px;
+        }
+
+        .mchip {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1.5px solid var(--text);
+            border-radius: 2px;
+            padding: 9px 13px;
+            min-width: 100px;
+            box-shadow: 2px 2px 0 var(--text);
+        }
+
+        .mchip-lbl {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-3);
+            margin-bottom: 4px;
+        }
+
+        .mchip-val {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .mchip-val.cv-ocean    { color: var(--ocean-text); }
+        .mchip-val.cv-critical { color: var(--critical); }
+        .mchip-val.cv-high     { color: var(--high); }
+        .mchip-val.cv-medium   { color: var(--medium); }
+
+        /* code */
+        .code-block { margin-bottom: 14px; }
+
+        .code-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1e2d50;
+            border-radius: 7px 7px 0 0;
+            padding: 8px 14px;
+        }
+
+        .code-lang {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .code-line {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            color: var(--lemon);
+        }
+
+        .code-body {
+            border-radius: 0 0 7px 7px;
+            overflow-x: auto;
+            background: var(--bg-code);
+        }
+
+        .code-body pre {
+            margin: 0;
+            padding: 14px 16px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            line-height: 1.75;
+        }
+
+        .code-body code { font-family: inherit; }
+
+        /* remediation */
+        .remed {
+            background: #fff;
+            border: 1px solid rgba(30,69,252,0.18);
+            border-left: 3px solid var(--ocean);
+            border-radius: 0 8px 8px 0;
+            padding: 13px 16px;
+            margin-bottom: 14px;
+        }
+
+        .remed-head {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--ocean-text);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .remed-text { font-size: 12px; color: var(--text-2); line-height: 1.65; }
+
+        /* refs */
+        .refs-lbl {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-3);
+            margin-bottom: 8px;
+        }
+
+        .refs-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .ref-link {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            color: var(--ocean-text);
+            background: var(--bg-card);
+            border: 1px solid var(--ocean-mid);
+            border-radius: 5px;
+            padding: 4px 9px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            max-width: 360px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: all 0.14s;
+        }
+
+        .ref-link:hover { background: var(--ocean-dim); }
+        .ref-link svg { width: 9px; height: 9px; flex-shrink: 0; }
+
+        /* empty */
+        .empty-state { padding: 56px 24px; text-align: center; }
+
+        .empty-icon {
+            width: 48px; height: 48px;
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+
+        .empty-icon svg { width: 20px; height: 20px; color: var(--text-3); }
+        .empty-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--text-2); margin-bottom: 5px; }
+        .empty-sub { font-size: 12px; color: var(--text-3); margin-bottom: 16px; }
+
+        .btn-ghost {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            padding: 7px 16px;
+            border: 1px solid var(--border-hi);
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-2);
+            cursor: pointer;
+            transition: all 0.14s;
+        }
+
+        .btn-ghost:hover { border-color: var(--ocean); color: var(--ocean-text); }
+
+        /* ── Footer ── */
+        footer {
+            background: var(--ocean);
+            padding: 32px 40px 24px;
+            margin-top: 0;
+        }
+
+        .footer-inner { max-width: 1320px; margin: 0 auto; }
+
+        .footer-brand { display: flex; align-items: center; gap: 12px; }
+
+        .footer-logo {
+            width: 32px; height: 32px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--lemon);
+        }
+
+        .footer-brand-sub {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(255,255,255,0.4);
+            margin-top: 2px;
+        }
+
+        .footer-nums { display: flex; gap: 24px; }
+
+        .footer-num { text-align: right; }
+
+        .footer-num-val {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1;
+            color: #fff;
+        }
+
+        .footer-num-val.fn-lemon { color: var(--lemon); }
+
+        .footer-num-lbl {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(255,255,255,0.4);
+            margin-top: 3px;
+        }
+
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .footer-copy {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .footer-copy strong { color: rgba(255,255,255,0.7); }
+
+        .footer-sig {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 3px 10px;
+            border-radius: 4px;
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--ocean); }
+
+        /* ── Prism - dark code on light page ── */
+        code[class*="language-"], pre[class*="language-"] {
+            font-family: 'IBM Plex Mono', monospace !important;
+            font-size: 12px !important;
+            background: transparent !important;
+            text-shadow: none !important;
+            color: #c8d8ff !important;
+        }
+
+        .token.comment  { color: #5a7aaa; font-style: italic; }
+        .token.punctuation { color: #7090c0; }
+        .token.property, .token.tag, .token.deleted { color: #ff8c60; }
+        .token.boolean, .token.number { color: #cdf12b; }
+        .token.string, .token.char, .token.inserted { color: #7dd6a8; }
+        .token.operator { color: #a0b8e0; }
+        .token.keyword, .token.atrule { color: #80aaff; }
+        .token.function, .token.class-name { color: #64b5f6; }
+        .token.regex, .token.variable { color: #f0c060; }
+        .token.selector, .token.attr-name { color: #cdf12b; }
+
+        /* ── Animations ── */
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(10px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .stats-row    { animation: fadeUp 0.4s ease 0.05s both; }
+        .charts-grid  { animation: fadeUp 0.4s ease 0.12s both; }
+        .filter-card  { animation: fadeUp 0.4s ease 0.18s both; }
+        .findings-card{ animation: fadeUp 0.4s ease 0.22s both; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .stats-row { grid-template-columns: repeat(3,1fr); }
+        }
+        @media (max-width: 768px) {
+            header { padding: 0 20px; }
+            main { padding: 72px 16px 48px; }
+            footer { padding: 24px 20px 18px; }
+            .stats-row { grid-template-columns: repeat(2,1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+            .filter-grid { grid-template-columns: 1fr 1fr; }
+            .f-msg { white-space: normal; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="header-inner">
+        <div class="brand">
+            <div class="brand-mark">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7l-9-5z" fill="#1e45fc" stroke="#cdf12b" stroke-width="1.5"/>
+                    <path d="M9 12l2 2 4-4" stroke="#cdf12b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-name">FlutterScan</div>
+                <div class="brand-sub">Security Report</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="scan-badge">
+                <span class="scan-dot"></span>
+                Analysis Complete
+            </div>
+            <div class="header-ts">{{.Timestamp}}</div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- Stats -->
+    <div class="sec-label" style="margin-top:20px">
+        <div class="sec-label-bar"></div>
+        <div class="sec-label-text">Overview</div>
+        <div class="sec-label-rule"></div>
+    </div>
+
+    {{$total   := len .Results}}
+    {{$critical := countBySeverity .Results "critical"}}
+    {{$high    := countBySeverity .Results "high"}}
+    {{$medium  := countBySeverity .Results "medium"}}
+    {{$low     := countBySeverity .Results "low"}}
+    {{$info    := countBySeverity .Results "info"}}
+
+    <div class="stats-row">
+        <div class="stat-card s-total">
+            <div class="stat-label">Total Findings</div>
+            <div class="stat-num">{{$total}}</div>
+        </div>
+        <div class="stat-card s-crit">
+            <div class="stat-label">Critical</div>
+            <div class="stat-num">{{$critical}}</div>
+        </div>
+        <div class="stat-card s-high">
+            <div class="stat-label">High</div>
+            <div class="stat-num">{{$high}}</div>
+        </div>
+        <div class="stat-card s-med">
+            <div class="stat-label">Medium</div>
+            <div class="stat-num">{{$medium}}</div>
+        </div>
+        <div class="stat-card s-files">
+            <div class="stat-label">Files Scanned</div>
+            <div class="stat-num" id="files-count">-</div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="sec-label">
+        <div class="sec-label-bar"></div>
+        <div class="sec-label-text">Analytics</div>
+        <div class="sec-label-rule"></div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <div class="chart-head">
+                <div class="chart-dot" style="background:#1e45fc"></div>
+                <div class="chart-title">Severity Distribution</div>
+            </div>
+            <div class="chart-body"><canvas id="chartSeverity"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-head">
+                <div class="chart-dot" style="background:#cdf12b"></div>
+                <div class="chart-title">Category Breakdown</div>
+            </div>
+            <div class="chart-body"><canvas id="chartCategory"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-head">
+                <div class="chart-dot" style="background:#1a9458"></div>
+                <div class="chart-title">OWASP Mobile Top 10</div>
+            </div>
+            <div class="chart-body"><canvas id="chartOWASP"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-head">
+                <div class="chart-dot" style="background:#d45c10"></div>
+                <div class="chart-title">Top Vulnerable Files</div>
+            </div>
+            <div class="chart-body"><canvas id="chartFiles"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="sec-label">
+        <div class="sec-label-bar"></div>
+        <div class="sec-label-text">Findings</div>
+        <div class="sec-label-rule"></div>
+    </div>
+
+    <div class="filter-card">
+        <div class="filter-top">
+            <div class="filter-title">Filter &amp; Search</div>
+            <button class="btn-reset" onclick="resetFilters()">Reset all</button>
+        </div>
+        <div class="filter-grid">
+            <div class="fgroup">
+                <label>Severity</label>
+                <select class="fctrl" id="fSeverity" onchange="applyFilters()">
+                    <option value="">All severities</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                    <option value="info">Info</option>
+                </select>
+            </div>
+            <div class="fgroup">
+                <label>Category</label>
+                <select class="fctrl" id="fCategory" onchange="applyFilters()">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+            <div class="fgroup">
+                <label>File Type</label>
+                <select class="fctrl" id="fFileType" onchange="applyFilters()">
+                    <option value="">All file types</option>
+                </select>
+            </div>
+            <div class="fgroup">
+                <label>Search</label>
+                <input class="fctrl" id="fSearch" type="text" placeholder="Message, file, rule ID..." oninput="applyFilters()">
+            </div>
+        </div>
+        <div class="quick-row">
+            <button class="qbtn qbtn-r" onclick="quickFilter('critical')">Critical only</button>
+            <button class="qbtn qbtn-o" onclick="quickFilter('high')">High only</button>
+            <button class="qbtn qbtn-b" onclick="quickFilter('medium')">Medium only</button>
+            <button class="qbtn qbtn-g" onclick="quickFilter('low')">Low only</button>
+            <button class="qbtn qbtn-y" onclick="quickFilter('cvss')">Has CVSS</button>
+            <button class="qbtn qbtn-b" onclick="quickFilter('remediation')">Has Remediation</button>
+        </div>
+        <div class="vis-count" id="visCount"></div>
+    </div>
+
+    <!-- Findings list -->
+    <div class="findings-card">
+        <div class="findings-head">
+            <div class="findings-title">Security Findings</div>
+            <div class="findings-sub">click to expand</div>
+        </div>
+
+        <div id="findingsList">
+        {{range $i, $finding := .Results}}
+        {{$sev := lower $finding.Extra.Severity}}
+        {{$cat := $finding.Extra.Metadata.Category}}
+        {{$owasp := $finding.Extra.Metadata.OWASP}}
+        {{$lang := getLanguageFromPath $finding.Path}}
+        {{$ext := getFileExtension $finding.Path}}
+        <div class="finding"
+             data-severity="{{$sev}}"
+             data-category="{{$cat}}"
+             data-file-type="{{$ext}}"
+             data-search-terms="{{$finding.CheckID}} {{$finding.Extra.Message}} {{trimPath $finding.Path}}"
+             data-cvss="{{$finding.Extra.Metadata.CVSSScore}}"
+             data-remediation="{{$finding.Extra.Metadata.Remediation}}"
+             data-path="{{trimPath $finding.Path}}"
+             data-owasp="{{$owasp}}"
+             onclick="toggleFinding(this)">
+            <div class="finding-row">
+                <div class="f-accent" style="background:var(--{{$sev}}, var(--info))"></div>
+                <div class="f-body">
+                    <div class="sev-badge {{$sev}}">{{title $finding.Extra.Severity}}</div>
+                    <div class="f-content">
+                        <div class="f-msg">{{$finding.Extra.Message}}</div>
+                        <div class="f-meta">
+                            <span class="fmeta">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+                                {{trimPath $finding.Path}}
+                            </span>
+                            <span class="fmeta">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                                Line {{$finding.Start.Line}}
+                            </span>
+                            {{if $cat}}<span class="cat-tag">{{$cat}}</span>{{end}}
+                        </div>
+                    </div>
+                </div>
+                <div class="f-right">
+                    <span class="check-id">{{$finding.CheckID}}</span>
+                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+                </div>
+            </div>
+
+            <div class="f-detail">
+                <div class="detail-wrap">
+                    <div class="meta-chips">
+                        <div class="mchip">
+                            <div class="mchip-lbl">Severity</div>
+                            <div class="mchip-val cv-{{$sev}}">{{title $finding.Extra.Severity}}</div>
+                        </div>
+                        {{if $finding.Extra.Metadata.Confidence}}
+                        <div class="mchip">
+                            <div class="mchip-lbl">Confidence</div>
+                            <div class="mchip-val">{{$finding.Extra.Metadata.Confidence}}</div>
+                        </div>
+                        {{end}}
+                        {{if $finding.Extra.Metadata.Impact}}
+                        <div class="mchip">
+                            <div class="mchip-lbl">Impact</div>
+                            <div class="mchip-val">{{$finding.Extra.Metadata.Impact}}</div>
+                        </div>
+                        {{end}}
+                        {{if $finding.Extra.Metadata.CVSSScore}}
+                        <div class="mchip">
+                            <div class="mchip-lbl">CVSS Score</div>
+                            <div class="mchip-val cv-critical">{{$finding.Extra.Metadata.CVSSScore}}</div>
+                        </div>
+                        {{end}}
+                        {{if $finding.Extra.Metadata.CWEID}}
+                        <div class="mchip">
+                            <div class="mchip-lbl">CWE ID</div>
+                            <div class="mchip-val cv-ocean">{{$finding.Extra.Metadata.CWEID}}</div>
+                        </div>
+                        {{end}}
+                        {{if $owasp}}
+                        <div class="mchip">
+                            <div class="mchip-lbl">OWASP</div>
+                            <div class="mchip-val cv-ocean">{{$owasp}}</div>
+                        </div>
+                        {{end}}
+                        <div class="mchip">
+                            <div class="mchip-lbl">Engine</div>
+                            <div class="mchip-val">{{$finding.Extra.EngineKind}}</div>
+                        </div>
+                        <div class="mchip">
+                            <div class="mchip-lbl">Location</div>
+                            <div class="mchip-val">{{trimPath $finding.Path}}:{{$finding.Start.Line}}</div>
+                        </div>
+                    </div>
+
+                    {{if $finding.Extra.Lines}}
+                    <div class="code-block">
+                        <div class="code-bar">
+                            <span class="code-lang">{{$lang}}</span>
+                            <span class="code-line">line {{$finding.Start.Line}}</span>
+                        </div>
+                        <div class="code-body">
+                            <pre><code class="language-{{$lang}}">{{$finding.Extra.Lines}}</code></pre>
+                        </div>
+                    </div>
+                    {{end}}
+
+                    {{if $finding.Extra.Metadata.Remediation}}
+                    <div class="remed">
+                        <div class="remed-head">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                            Remediation
+                        </div>
+                        <div class="remed-text">{{$finding.Extra.Metadata.Remediation}}</div>
+                    </div>
+                    {{end}}
+
+                    {{if $finding.Extra.Metadata.Refs}}
+                    <div>
+                        <div class="refs-lbl">References</div>
+                        <div class="refs-list">
+                            {{range $finding.Extra.Metadata.Refs}}
+                            <a class="ref-link" href="{{.}}" target="_blank" rel="noopener">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                {{.}}
+                            </a>
+                            {{end}}
+                        </div>
+                    </div>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+        {{end}}
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display:none">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <div class="empty-title">No findings match</div>
+            <div class="empty-sub">Try adjusting the filters or search query</div>
+            <button class="btn-ghost" onclick="resetFilters()">Clear filters</button>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-bottom">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7l-9-5z" fill="rgba(30,69,252,0.5)" stroke="#cdf12b" stroke-width="1.5"/>
+                        <path d="M9 12l2 2 4-4" stroke="#cdf12b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="footer-brand-name">FlutterScan</div>
+                    <div class="footer-brand-sub">Flutter &amp; Dart Security</div>
+                </div>
+            </div>
+            <div class="footer-copy">Generated <strong>{{.Timestamp}}</strong></div>
+            <div class="footer-sig">Powered by Opengrep</div>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function() {
+    function loadSeq(srcs, cb) {
+        if (!srcs.length) return cb();
+        var s = document.createElement('script');
+        s.src = srcs[0];
+        s.onload  = function() { loadSeq(srcs.slice(1), cb); };
+        s.onerror = function() { loadSeq(srcs.slice(1), cb); };
+        document.head.appendChild(s);
+    }
+    loadSeq([
+        'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-dart.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-xml-doc.min.js'
+    ], function() {
+    Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+    Chart.defaults.color = '#4a5878';
+
+    const COLORS = {
+        critical: '#d91f3b', high: '#d45c10', medium: '#b08000',
+        low: '#1a9458', info: '#1e45fc', warning: '#1e45fc',
+    };
+
+    const items = Array.from(document.querySelectorAll('.finding'));
+
+    const fileSet = new Set(items.map(el => el.dataset.path).filter(Boolean));
+    document.getElementById('files-count').textContent = fileSet.size;
+    const ff = document.getElementById('footer-files');
+    if (ff) ff.textContent = fileSet.size;
+
+    const sevCounts = {};
+    items.forEach(el => { const s = el.dataset.severity||'info'; sevCounts[s]=(sevCounts[s]||0)+1; });
+
+    const catCounts = {};
+    items.forEach(el => { const c=el.dataset.category||'Unknown'; catCounts[c]=(catCounts[c]||0)+1; });
+
+    const owaspCounts = {};
+    items.forEach(el => { const o=el.dataset.owasp; if(o){owaspCounts[o]=(owaspCounts[o]||0)+1;} });
+
+    const fileCounts = {};
+    items.forEach(el => { const p=el.dataset.path; if(p){fileCounts[p]=(fileCounts[p]||0)+1;} });
+    const topFiles = Object.entries(fileCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+
+    const SEV_ORDER = ['critical','high','medium','low','info'];
+    const sevLabels = SEV_ORDER.filter(s=>sevCounts[s]);
+    new Chart(document.getElementById('chartSeverity'), {
+        type:'doughnut',
+        data:{ labels: sevLabels.map(s=>s[0].toUpperCase()+s.slice(1)),
+               datasets:[{ data:sevLabels.map(s=>sevCounts[s]), backgroundColor:sevLabels.map(s=>COLORS[s]||'#888'), borderWidth:2, borderColor:'#fff', hoverOffset:6 }] },
+        options:{ responsive:true, maintainAspectRatio:false, cutout:'65%',
+                  plugins:{ legend:{position:'right',labels:{boxWidth:10,padding:14,font:{size:10}}},
+                            tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw}`}} } }
+    });
+
+    const catLabels = Object.keys(catCounts);
+    new Chart(document.getElementById('chartCategory'), {
+        type:'bar',
+        data:{ labels:catLabels, datasets:[{label:'Findings',data:catLabels.map(c=>catCounts[c]),backgroundColor:'#1e45fccc',borderColor:'#1e45fc',borderWidth:1,borderRadius:5}] },
+        options:{ responsive:true, maintainAspectRatio:false, indexAxis:catLabels.length>4?'y':'x',
+                  plugins:{legend:{display:false}},
+                  scales:{ x:{grid:{color:'#e0e6f0'},ticks:{font:{size:9}}}, y:{grid:{color:'#e0e6f0'},ticks:{font:{size:9}}} } }
+    });
+
+    const owLabels = Object.keys(owaspCounts).sort();
+    if(owLabels.length>0){
+        new Chart(document.getElementById('chartOWASP'),{
+            type:'bar',
+            data:{ labels:owLabels, datasets:[{label:'Findings',data:owLabels.map(o=>owaspCounts[o]),backgroundColor:'#1a9458cc',borderColor:'#1a9458',borderWidth:1,borderRadius:5}] },
+            options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+                      plugins:{legend:{display:false}},
+                      scales:{ x:{grid:{color:'#e0e6f0'},ticks:{font:{size:9},precision:0}}, y:{grid:{display:false},ticks:{font:{size:9}}} } }
+        });
+    } else {
+        document.getElementById('chartOWASP').parentElement.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8a9ab8;font-size:11px;font-family:IBM Plex Mono,monospace">No OWASP data</div>';
+    }
+
+    if(topFiles.length>0){
+        const shortNames=topFiles.map(([p])=>p.split('/').pop()||p);
+        new Chart(document.getElementById('chartFiles'),{
+            type:'bar',
+            data:{ labels:shortNames, datasets:[{label:'Findings',data:topFiles.map(([,c])=>c),backgroundColor:'#d45c10cc',borderColor:'#d45c10',borderWidth:1,borderRadius:5}] },
+            options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+                      plugins:{legend:{display:false}},
+                      scales:{ x:{grid:{color:'#e0e6f0'},ticks:{font:{size:9},precision:0}}, y:{grid:{display:false},ticks:{font:{size:9}}} } }
+        });
+    } else {
+        document.getElementById('chartFiles').parentElement.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8a9ab8;font-size:11px;font-family:IBM Plex Mono,monospace">No file data</div>';
+    }
+
+    function populateSelect(id, vals) {
+        const sel=document.getElementById(id);
+        [...new Set(vals)].filter(Boolean).sort().forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=v; sel.appendChild(o); });
+    }
+    populateSelect('fCategory', items.map(el=>el.dataset.category));
+    populateSelect('fFileType', items.map(el=>el.dataset.fileType));
+
+    function applyFilters() {
+        const sev=document.getElementById('fSeverity').value;
+        const cat=document.getElementById('fCategory').value;
+        const ft=document.getElementById('fFileType').value;
+        const q=document.getElementById('fSearch').value.toLowerCase();
+        let vis=0;
+        items.forEach(el=>{
+            const show=(!sev||el.dataset.severity===sev)&&(!cat||el.dataset.category===cat)&&(!ft||el.dataset.fileType===ft)&&(!q||el.dataset.searchTerms.toLowerCase().includes(q));
+            el.style.display=show?'':'none';
+            if(show)vis++;
+        });
+        document.getElementById('emptyState').style.display=vis===0?'':'none';
+        document.getElementById('findingsList').style.display=vis===0?'none':'';
+        document.getElementById('visCount').innerHTML=`Showing <strong>${vis}</strong> of <strong>${items.length}</strong> findings`;
+    }
+    window.applyFilters=applyFilters;
+
+    window.quickFilter=function(type){
+        resetFilters();
+        if(['critical','high','medium','low','info'].includes(type)){
+            document.getElementById('fSeverity').value=type;
+            applyFilters();
+        } else if(type==='cvss'){
+            items.forEach(el=>el.style.display=el.dataset.cvss?'':'none');
+            const vis=items.filter(el=>el.style.display!=='none').length;
+            document.getElementById('emptyState').style.display=vis===0?'':'none';
+            document.getElementById('findingsList').style.display=vis===0?'none':'';
+            document.getElementById('visCount').innerHTML=`Showing <strong>${vis}</strong> of <strong>${items.length}</strong> findings`;
+        } else if(type==='remediation'){
+            items.forEach(el=>el.style.display=el.dataset.remediation?'':'none');
+            const vis=items.filter(el=>el.style.display!=='none').length;
+            document.getElementById('emptyState').style.display=vis===0?'':'none';
+            document.getElementById('findingsList').style.display=vis===0?'none':'';
+            document.getElementById('visCount').innerHTML=`Showing <strong>${vis}</strong> of <strong>${items.length}</strong> findings`;
+        }
+    };
+
+    window.resetFilters=function(){
+        ['fSeverity','fCategory','fFileType'].forEach(id=>document.getElementById(id).value='');
+        document.getElementById('fSearch').value='';
+        items.forEach(el=>el.style.display='');
+        document.getElementById('emptyState').style.display='none';
+        document.getElementById('findingsList').style.display='';
+        document.getElementById('visCount').innerHTML=`Showing <strong>${items.length}</strong> of <strong>${items.length}</strong> findings`;
+    };
+
+    window.toggleFinding=function(el){ el.classList.toggle('open'); };
+
+    if(window.Prism)Prism.highlightAll();
+    applyFilters();
+    }); // end loadSeq callback
+})();
+</script>
+</body>
+</html>

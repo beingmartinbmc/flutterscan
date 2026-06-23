@@ -1,0 +1,32 @@
+name: Flutter Security Scan
+on:  # zizmor: ignore[concurrency-limits]
+  pull_request:
+  workflow_call:
+    inputs:
+      input_path:
+        description: "Path to scan relative to repo root."
+        type: string
+        required: false
+        default: "."
+      version:
+        description: "Flutterscan version to use (default: latest)."
+        type: string
+        required: false
+        default: ""
+
+permissions: {}
+
+jobs:
+  scan:
+    name: Run Flutter Security Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read  # read/write repository contents
+      pull-requests: write  # comment on / read pull requests
+    steps:
+      - name: Run Flutter Security Scan
+        id: scan
+        uses: ./
+        with:
+          input_path: ${{ inputs.input_path || '.' }}
+          version: ${{ inputs.version || '' }}

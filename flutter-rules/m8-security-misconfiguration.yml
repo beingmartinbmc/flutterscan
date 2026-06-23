@@ -1,0 +1,25 @@
+rules:
+  - id: debuggable-enabled
+    languages: [generic]
+    message: "Flutter debug overlay enabled. Set debugShowCheckedModeBanner and debugShowMaterialGrid to false in production."
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M8:2024-Security-Misconfiguration"
+      confidence: HIGH
+      impact: MEDIUM
+      likelihood: HIGH
+      cwe: "CWE-489: Active Debug Code"
+      remediation: "Set 'debugShowCheckedModeBanner: false' and 'debugShowMaterialGrid: false' in MaterialApp. Never ship debug overlays in production."
+      references:
+        - https://owasp.org/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration.html
+        - https://api.flutter.dev/flutter/foundation/kDebugMode-constant.html
+    paths:
+      include:
+        - "**/*.dart"
+    pattern-regex: 'debugShow(?:CheckedModeBanner|MaterialGrid)\s*[=:]\s*true'
+
+  # flutter-debug-mode-in-production removed: `if (!kReleaseMode)` is a correct Flutter
+  # debug guard idiom and is used as a suppression criterion in other rules in this codebase.
+  # Flagging it as a security issue inverts the intended semantics.

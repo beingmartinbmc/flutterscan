@@ -1,0 +1,114 @@
+rules:
+  - id: insecure-aes-ecb
+    languages: [dart]
+    message: "AES in ECB mode is insecure due to pattern leakage. Use GCM or CBC with a random IV."
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M10:2024-Insufficient-Cryptography"
+      confidence: HIGH
+      impact: HIGH
+      likelihood: MEDIUM
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      remediation: "Use `AESMode.gcm` or `AESMode.cbc` with a unique IV for each encryption operation."
+      references:
+        - https://owasp.org/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html
+    patterns:
+      - pattern: AESMode.ecb
+
+  - id: insecure-hash-md5
+    languages: [dart]
+    message: "MD5 is cryptographically broken. Use SHA-256 or stronger."
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M10:2024-Insufficient-Cryptography"
+      confidence: HIGH
+      impact: HIGH
+      likelihood: MEDIUM
+      cwe: "CWE-328: Use of Weak Hash"
+      remediation: "Use SHA-256, SHA-512, or bcrypt for hashing. MD5 is vulnerable to collision attacks."
+      references:
+        - https://owasp.org/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html
+    patterns:
+      - pattern-either:
+          - pattern: md5.convert($DATA)
+          - pattern: crypto.md5.convert($DATA)
+      # Content-MD5 integrity check: base64(md5(bytes)) is the standard HTTP
+      # Content-MD5 header pattern used for upload integrity, not cryptographic
+      # security. This is an accepted RFC 1864 usage — not a security flaw.
+      - pattern-not-inside: base64Encode(md5.convert(...).bytes)
+      - pattern-not-inside: base64Encode(crypto.md5.convert(...).bytes)
+
+  - id: insecure-hash-sha1
+    languages: [dart]
+    message: "SHA-1 is deprecated and vulnerable to collision attacks. Use SHA-256 or stronger."
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M10:2024-Insufficient-Cryptography"
+      confidence: HIGH
+      impact: MEDIUM
+      likelihood: MEDIUM
+      cwe: "CWE-328: Use of Weak Hash"
+      remediation: "Use SHA-256 or SHA-512 instead of SHA-1."
+      references:
+        - https://owasp.org/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html
+    patterns:
+      - pattern: sha1.convert($DATA)
+
+  - id: static-iv
+    languages: [dart]
+    message: "Static IV detected. IVs must be random and unique for each encryption."
+    severity: HIGH
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M10:2024-Insufficient-Cryptography"
+      confidence: HIGH
+      impact: HIGH
+      likelihood: MEDIUM
+      cwe: "CWE-329: Not Using a Random IV with CBC Mode"
+      remediation: "Generate a new random IV for every encryption operation using `IV.fromLength(16)` or `IV.fromSecureRandom(16)`."
+      references:
+        - https://owasp.org/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html
+    patterns:
+      - pattern-either:
+          - pattern: IV.fromUtf8("...")
+          - pattern: IV.fromBase64("...")
+    paths:
+      exclude:
+        - "*_test.dart"
+        - "test/**"
+
+  - id: hardcoded-encryption-key
+    languages: [dart]
+    message: "Hardcoded encryption key in source code. The key material is embedded in the binary — rotate immediately and use runtime key derivation or platform keystore."
+    severity: CRITICAL
+    metadata:
+      category: security
+      technology: flutter
+      owasp: "M10:2024-Insufficient-Cryptography"
+      confidence: HIGH
+      impact: CRITICAL
+      likelihood: MEDIUM
+      cwe: "CWE-321: Use of Hard-coded Cryptographic Key"
+      remediation: "Never hardcode encryption keys. Generate keys at runtime, derive from user credentials, or use platform keychain/keystore."
+      references:
+        - https://owasp.org/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html
+    patterns:
+      - pattern-either:
+          - pattern: Key.fromUtf8("...")
+          - pattern: Key.fromBase64("...")
+          - pattern: Key.fromBase16("...")
+          - pattern: encrypt.Key.fromUtf8("...")
+          - pattern: encrypt.Key.fromBase64("...")
+          - pattern: encrypt.Key.fromBase16("...")
+    paths:
+      exclude:
+        - "*_test.dart"
+        - "test/**"
+

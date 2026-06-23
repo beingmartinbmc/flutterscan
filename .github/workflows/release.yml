@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read  # read/write repository contents
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            asset_name: flutterscan-linux-amd64
+          - goos: linux
+            goarch: arm64
+            asset_name: flutterscan-linux-arm64
+          - goos: darwin
+            goarch: amd64
+            asset_name: flutterscan-darwin-amd64
+          - goos: darwin
+            goarch: arm64
+            asset_name: flutterscan-darwin-arm64
+          - goos: windows
+            goarch: amd64
+            asset_name: flutterscan-windows-amd64.exe
+
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff  # v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+          APP_VERSION: ${{ github.ref_name }}
+          ASSET_NAME: ${{ matrix.asset_name }}
+        run: go build -trimpath -ldflags="-s -w -X 'flutterscan/cmd.AppVersion=${APP_VERSION}'" -o "${ASSET_NAME}" .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: ${{ matrix.asset_name }}
+          path: ${{ matrix.asset_name }}
+          retention-days: 1
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # read/write repository contents
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          merge-multiple: true
+          path: dist/
+
+      - name: Create checksums
+        working-directory: dist
+        run: sha256sum flutterscan-* > checksums.txt
+
+      - name: Create release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65  # v2
+        with:
+          files: |
+            dist/*
+          generate_release_notes: true
