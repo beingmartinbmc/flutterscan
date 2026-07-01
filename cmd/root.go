@@ -19,7 +19,7 @@ import (
 
 var embeddedRulesFS embed.FS
 
-// AppVersion is set at build time via -ldflags "-X flutterscan/cmd.AppVersion=v1.x.y".
+// AppVersion is set at build time via -ldflags "-X github.com/scapia-oss/flutterscan/cmd.AppVersion=v1.x.y".
 var AppVersion = "dev"
 
 // SetEmbeddedRules receives the go:embed FS from main.go.
@@ -307,4 +307,3 @@ func hasBlockingRules(result *types.AnalysisResult, blockingRuleSet map[string]b
 	}
 	return false
 }
-

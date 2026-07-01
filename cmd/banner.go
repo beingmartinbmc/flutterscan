@@ -38,9 +38,20 @@ func getBanner() string {
 		artStyle.Render(bannerLine4)
 
 	subtitle := subtitleStyle.Render("  Flutter & Dart Security Analysis Tool") +
-		"  " + versionStyle.Render("v"+AppVersion)
+		"  " + versionStyle.Render(displayVersion())
 
 	return "\n" + art + "\n" + subtitle + "\n\n"
+}
+
+func displayVersion() string {
+	version := strings.TrimSpace(AppVersion)
+	if version == "" {
+		return "dev"
+	}
+	if version == "dev" || strings.HasPrefix(version, "v") {
+		return version
+	}
+	return "v" + version
 }
 
 func printBanner() {
@@ -184,7 +195,7 @@ func printBannerStderr() {
 		artStyle.Render(bannerLine4)
 
 	subtitle := subtitleStyle.Render("  Flutter & Dart Security Analysis Tool") +
-		"  " + versionStyle.Render("v"+AppVersion)
+		"  " + versionStyle.Render(displayVersion())
 
 	fmt.Fprintln(os.Stderr, "\n"+art+"\n"+subtitle+"\n")
 }

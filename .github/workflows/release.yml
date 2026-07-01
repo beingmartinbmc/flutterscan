@@ -52,7 +52,7 @@ jobs:
           CGO_ENABLED: "0"
           APP_VERSION: ${{ github.ref_name }}
           ASSET_NAME: ${{ matrix.asset_name }}
-        run: go build -trimpath -ldflags="-s -w -X 'flutterscan/cmd.AppVersion=${APP_VERSION}'" -o "${ASSET_NAME}" .
+        run: go build -trimpath -ldflags="-s -w -X 'github.com/scapia-oss/flutterscan/cmd.AppVersion=${APP_VERSION}'" -o "${ASSET_NAME}" .
 
       - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
